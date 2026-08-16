@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hướng dẫn điều khiển Claude Code từ điện thoại: phiên Cloud, Remote Control, đổi dự án và kết nối lại sau khi tắt máy.">
+  <title>Hướng dẫn điều khiển Claude Code từ điện thoại</title>
+  <style>
+    :root {
+      --navy: #0b2740;
+      --navy-2: #123d5a;
+      --blue: #087ea4;
+      --cyan: #dff7fb;
+      --orange: #e36f35;
+      --orange-soft: #fff0e8;
+      --green: #16865b;
+      --green-soft: #e7f8f0;
+      --yellow: #a66a00;
+      --yellow-soft: #fff7dd;
+      --red: #c33c3c;
+      --red-soft: #fff0f0;
+      --ink: #17222c;
+      --muted: #607080;
+      --line: #dce5eb;
+      --panel: #ffffff;
+      --bg: #f2f7f9;
+      --shadow: 0 16px 40px rgba(11, 39, 64, .12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 6% 2%, rgba(8,126,164,.12), transparent 28rem),
+        linear-gradient(180deg, #f8fbfc 0%, var(--bg) 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.62;
+    }
+
+    button, input { font: inherit; }
+    a { color: var(--blue); }
+    code, pre { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      padding: 72px 24px 92px;
+      background:
+        linear-gradient(120deg, rgba(227,111,53,.96), rgba(179,70,34,.92)),
+        var(--navy);
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255,255,255,.09);
+    }
+    .hero::before { width: 360px; height: 360px; right: -120px; top: -170px; }
+    .hero::after { width: 210px; height: 210px; left: -80px; bottom: -110px; }
+
+    .hero-inner, .page { width: min(1080px, calc(100% - 32px)); margin: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px;
+      background: rgba(11,39,64,.16);
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      font-size: .78rem;
+    }
+    h1 { max-width: 850px; margin: 18px 0 14px; font-size: clamp(2.1rem, 5vw, 4rem); line-height: 1.06; letter-spacing: -.045em; }
+    .hero p { max-width: 760px; margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255,255,255,.88); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      cursor: pointer;
+      font-weight: 760;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-light { color: var(--navy); background: #fff; box-shadow: 0 7px 22px rgba(0,0,0,.13); }
+    .btn-glass { color: #fff; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); }
+
+    .page { position: relative; margin-top: -42px; padding-bottom: 80px; }
+    .quick-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      overflow: hidden;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .quick-option { padding: 26px; background: var(--panel); }
+    .quick-option h2 { margin: 10px 0 8px; font-size: 1.2rem; }
+    .quick-option p { margin: 0; color: var(--muted); }
+    .tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+    .tag-cloud { color: #075d77; background: var(--cyan); }
+    .tag-local { color: #8e411c; background: var(--orange-soft); }
+
+    .section {
+      margin-top: 28px;
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 10px 28px rgba(11,39,64,.07);
+      scroll-margin-top: 24px;
+    }
+    .section-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+    .num {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: #fff;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--orange), #bb4c24);
+      font-weight: 850;
+      box-shadow: 0 7px 16px rgba(227,111,53,.22);
+    }
+    h2, h3 { color: var(--navy); line-height: 1.25; }
+    .section-head h2 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.85rem); }
+    .section-head p { margin: 5px 0 0; color: var(--muted); }
+
+    .notice { margin: 16px 0; padding: 15px 17px; border-radius: 14px; border-left: 4px solid; }
+    .notice strong { display: block; margin-bottom: 2px; }
+    .notice-info { border-color: var(--blue); background: #edf8fc; }
+    .notice-good { border-color: var(--green); background: var(--green-soft); }
+    .notice-warn { border-color: #d88d00; background: var(--yellow-soft); }
+    .notice-danger { border-color: var(--red); background: var(--red-soft); }
+
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: steps; }
+    .steps > li { position: relative; padding: 0 0 22px 52px; counter-increment: steps; }
+    .steps > li:last-child { padding-bottom: 0; }
+    .steps > li::before {
+      content: counter(steps);
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #b9d9e4;
+      border-radius: 50%;
+      color: var(--blue);
+      background: #eff9fc;
+      font-weight: 850;
+    }
+    .steps > li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 37px; bottom: 3px; width: 2px; background: var(--line); }
+
+    .code-wrap { position: relative; margin: 12px 0 16px; }
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 18px 130px 18px 18px;
+      color: #dff9ff;
+      border-radius: 15px;
+      background: #092235;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 8px 11px;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 10px;
+      background: rgba(255,255,255,.1);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 760;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,.18); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .95rem; }
+    th, td { padding: 13px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--navy); background: #f4f9fb; }
+    td code { color: #9b431e; font-weight: 700; }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .checklist li { position: relative; padding: 13px 14px 13px 42px; border: 1px solid var(--line); border-radius: 13px; background: #f9fcfd; }
+    .checklist li::before { content: "✓"; position: absolute; left: 14px; top: 12px; color: var(--green); font-weight: 900; }
+
+    details { margin: 10px 0; border: 1px solid var(--line); border-radius: 14px; background: #fbfdfe; }
+    summary { padding: 14px 16px; cursor: pointer; font-weight: 780; color: var(--navy); }
+    details > div { padding: 0 16px 16px; color: var(--muted); }
+
+    .toc-toggle {
+      position: fixed;
+      z-index: 20;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: var(--navy);
+      box-shadow: 0 12px 34px rgba(11,39,64,.28);
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .toc-panel {
+      position: fixed;
+      z-index: 21;
+      right: 18px;
+      bottom: 76px;
+      width: min(360px, calc(100vw - 36px));
+      max-height: min(70vh, 580px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      transform: translateY(12px) scale(.98);
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+    }
+    .toc-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+    .toc-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 850; color: var(--navy); }
+    .toc-panel a { display: block; padding: 9px 10px; color: var(--ink); border-radius: 10px; text-decoration: none; }
+    .toc-panel a:hover { color: var(--blue); background: #eef8fb; }
+
+    footer { padding: 8px 0 30px; text-align: center; color: var(--muted); font-size: .9rem; }
+    .sources li { margin: 8px 0; }
+
+    @media (max-width: 760px) {
+      .hero { padding: 54px 18px 74px; }
+      .hero-inner, .page { width: min(100% - 22px, 1080px); }
+      .quick-card { grid-template-columns: 1fr; }
+      .quick-option { padding: 21px; }
+      .section { padding: 22px 18px; }
+      .section-head { gap: 10px; }
+      .num { width: 38px; height: 38px; border-radius: 11px; }
+      .steps > li { padding-left: 45px; }
+      .checklist { grid-template-columns: 1fr; }
+      pre { padding: 56px 15px 16px; font-size: .86rem; }
+      .copy-btn { right: 8px; top: 8px; }
+      table { display: block; overflow-x: auto; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .hero { padding: 30px; }
+      .page { margin-top: 18px; width: 100%; }
+      .section, .quick-card { box-shadow: none; break-inside: avoid; }
+      .toc-toggle, .toc-panel, .copy-btn, .hero-actions { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Claude Code · Windows · Điện thoại</span>
+      <h1>Điều khiển Claude Code từ điện thoại</h1>
+      <p>Bản hướng dẫn thực hành dành cho dự án <strong>D:\Claude\Webappchamcong</strong>, bao gồm kết nối mới, đổi dự án, khôi phục sau khi tắt máy và mở đúng phiên Code trên Cloud.</p>
+      <div class="hero-actions">
+        <button class="btn btn-light" onclick="document.querySelector('#chon-dung').scrollIntoView()">Bắt đầu từ đây</button>
+        <button class="btn btn-glass" onclick="window.print()">In / Lưu PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="quick-card" id="chon-dung">
+      <article class="quick-option">
+        <span class="tag tag-cloud">☁️ CODE CLOUD</span>
+        <h2>Thấy tên kho mã như “xemdat-online”</h2>
+        <p>Phiên chạy trên hệ thống đám mây. Mở Claude trên điện thoại → <strong>Code</strong> → chọn đúng tên phiên. Máy tính có thể tắt.</p>
+      </article>
+      <article class="quick-option">
+        <span class="tag tag-local">💻 REMOTE CONTROL</span>
+        <h2>Thấy đường dẫn “D:\Claude\…”</h2>
+        <p>Phiên đang chạy trên máy tính của anh. Máy tính, mạng và tiến trình Claude Code phải tiếp tục hoạt động.</p>
+      </article>
+    </section>
+
+    <section class="section" id="phan-biet">
+      <div class="section-head">
+        <span class="num">1</span>
+        <div><h2>Phân biệt hai loại phiên Claude Code</h2><p>Đây là chỗ dễ nhầm nhất.</p></div>
+      </div>
+      <table>
+        <thead><tr><th>Đặc điểm</th><th>Code Cloud</th><th>Remote Control máy tính</th></tr></thead>
+        <tbody>
+          <tr><td>Nơi chạy</td><td>Máy chủ đám mây</td><td>Máy tính Windows của anh</td></tr>
+          <tr><td>Dấu hiệu</td><td>Tên repository, ví dụ <code>xemdat-online</code></td><td>Đường dẫn ổ đĩa, ví dụ <code>D:\Claude\Webappchamcong</code></td></tr>
+          <tr><td>Máy tính có thể tắt?</td><td><strong>Có</strong></td><td><strong>Không</strong></td></tr>
+          <tr><td>Mở trên điện thoại</td><td>Claude → Code → chọn phiên</td><td>Claude → Code → phiên có biểu tượng máy tính và chấm xanh</td></tr>
+          <tr><td>Dùng khi nào?</td><td>Làm việc với kho mã đã kết nối trên Cloud</td><td>Cần file, phần mềm và công cụ đang nằm tại máy tính</td></tr>
+        </tbody>
+      </table>
+      <div class="notice notice-info"><strong>Ví dụ của anh</strong>“Webappchamcong project overview – xemdat-online” là phiên Cloud. “Webappchamcong project – D:\Claude\Webappchamcong” là phiên local Remote Control. Đây là hai phiên khác nhau.</div>
+    </section>
+
+    <section class="section" id="ket-noi-moi">
+      <div class="section-head">
+        <span class="num">2</span>
+        <div><h2>Trường hợp 1 — Kết nối mới hoàn toàn</h2><p>Dùng khi lần đầu chạy dự án local từ điện thoại.</p></div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <strong>Kiểm tra phiên bản Claude Code.</strong> Remote Control cần Claude Code 2.1.51 trở lên.
+          <div class="code-wrap"><pre id="code-version">claude --version</pre><button class="copy-btn" data-copy="code-version">Sao chép</button></div>
+        </li>
+        <li>
+          <strong>Mở PowerShell và chuyển vào đúng thư mục dự án.</strong>
+          <div class="code-wrap"><pre id="code-cd-main">cd "D:\Claude\Webappchamcong"</pre><button class="copy-btn" data-copy="code-cd-main">Sao chép</button></div>
+        </li>
+        <li>
+          <strong>Khởi động Claude Code cùng Remote Control.</strong> Đặt tên rõ ràng để dễ tìm trên điện thoại.
+          <div class="code-wrap"><pre id="code-start-rc">claude --remote-control "Webappchamcong local"</pre><button class="copy-btn" data-copy="code-start-rc">Sao chép</button></div>
+          <div class="notice notice-good"><strong>Nếu Claude Code đã mở sẵn</strong>Gõ trực tiếp trong ô lệnh Claude Code: <code>/remote-control Webappchamcong local</code>.</div>
+        </li>
+        <li>
+          <strong>Mở trên điện thoại.</strong> Vào ứng dụng Claude → bấm <strong>Code</strong> → chọn phiên <strong>Webappchamcong local</strong>. Phiên online có biểu tượng máy tính kèm chấm xanh. Anh cũng có thể mở đường link <code>claude.ai/code/session_...</code> hiện trong PowerShell hoặc quét QR.
+        </li>
+        <li>
+          <strong>Giữ máy tính hoạt động.</strong> Không đóng PowerShell, không tắt mạng và không để máy ngủ khi muốn điều khiển local từ xa.
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="doi-du-an">
+      <div class="section-head">
+        <span class="num">3</span>
+        <div><h2>Trường hợp 2 — Chuyển sang dự án khác</h2><p>Mỗi dự án nên có một cửa sổ PowerShell và một tên phiên riêng.</p></div>
+      </div>
+
+      <div class="notice notice-warn"><strong>Đừng chỉ nhập đường dẫn vào ô chat</strong>Nhập mỗi <code>D:\Claude\TenDuAn</code> trong ô chat không làm Claude chuyển thư mục. Phải dùng lệnh <code>cd</code> trong PowerShell.</div>
+
+      <ol class="steps">
+        <li><strong>Mở thêm một cửa sổ PowerShell mới</strong> nếu muốn giữ dự án cũ tiếp tục online.</li>
+        <li>
+          <strong>Chuyển đến dự án mới.</strong>
+          <div class="code-wrap"><pre id="code-cd-other">cd "D:\Claude\TenDuAnKhac"</pre><button class="copy-btn" data-copy="code-cd-other">Sao chép</button></div>
+        </li>
+        <li>
+          <strong>Mở một Remote Control mới và đặt tên dễ phân biệt.</strong>
+          <div class="code-wrap"><pre id="code-start-other">claude --remote-control "Ten du an khac"</pre><button class="copy-btn" data-copy="code-start-other">Sao chép</button></div>
+        </li>
+        <li><strong>Trên điện thoại:</strong> Claude → Code → chọn đúng tên dự án. Không chọn nhầm phiên cũ.</li>
+      </ol>
+
+      <details>
+        <summary>Nếu không cần giữ dự án cũ online</summary>
+        <div>Trong phiên cũ, gõ <code>/exit</code> hoặc đóng tiến trình sau khi chắc chắn Claude không còn thao tác. Sau đó chuyển thư mục và mở phiên mới.</div>
+      </details>
+    </section>
+
+    <section class="section" id="bat-lai-may">
+      <div class="section-head">
+        <span class="num">4</span>
+        <div><h2>Trường hợp 3 — Tắt máy tính rồi bật lại</h2><p>Phiên Remote Control local sẽ offline khi máy tắt; lịch sử hội thoại vẫn có thể được khôi phục.</p></div>
+      </div>
+
+      <h3>Cách nhanh: tiếp tục phiên gần nhất</h3>
+      <div class="code-wrap"><pre id="code-reboot-fast">cd "D:\Claude\Webappchamcong"
+claude --continue</pre><button class="copy-btn" data-copy="code-reboot-fast">Sao chép</button></div>
+      <p>Claude Code sẽ tiếp tục phiên gần nhất trong đúng thư mục này và thường tự kết nối lại Remote Control đã ghi trong phiên.</p>
+
+      <h3>Cách chắc chắn: tự chọn đúng phiên</h3>
+      <div class="code-wrap"><pre id="code-reboot-picker">cd "D:\Claude\Webappchamcong"
+claude --resume</pre><button class="copy-btn" data-copy="code-reboot-picker">Sao chép</button></div>
+      <ol class="steps">
+        <li>Dùng phím ↑/↓ chọn đúng phiên trong danh sách.</li>
+        <li>Nhấn <strong>Enter</strong> để mở lại.</li>
+        <li>Nếu Claude hỏi vì phiên quá dài, chọn <strong>Resume from summary (recommended)</strong>.</li>
+        <li>Nếu trên điện thoại vẫn báo offline, gõ lại <code>/remote-control Webappchamcong local</code> trong phiên vừa khôi phục.</li>
+      </ol>
+
+      <div class="notice notice-danger"><strong>Lệnh không đúng</strong>Không dùng <code>claude remote-control --continue</code>. <code>--continue</code> là tùy chọn của lệnh <code>claude</code>, không phải tùy chọn của <code>claude remote-control</code>.</div>
+    </section>
+
+    <section class="section" id="mo-phien-cloud">
+      <div class="section-head">
+        <span class="num">5</span>
+        <div><h2>Mở đúng “Webappchamcong project overview” trên điện thoại</h2><p>Phiên này thuộc Claude Code Cloud và gắn với repository <strong>xemdat-online</strong>.</p></div>
+      </div>
+      <ol class="steps">
+        <li>Mở ứng dụng <strong>Claude</strong> trên điện thoại và đăng nhập đúng tài khoản.</li>
+        <li>Bấm <strong>Code</strong> trong thanh điều hướng.</li>
+        <li>Trong danh sách phiên gần đây, chọn <strong>Webappchamcong project overview</strong>.</li>
+        <li>Nếu không thấy, trên máy tính mở đúng phiên → dấu <strong>⋮</strong> → <strong>Open in → Cloud</strong>. Sao chép đường link trình duyệt và mở link đó trên điện thoại.</li>
+      </ol>
+      <div class="notice notice-good"><strong>Máy tính có thể tắt</strong>Vì đây là phiên Cloud. Anh không cần chạy <code>/remote-control</code> để tiếp tục riêng phiên này.</div>
+    </section>
+
+    <section class="section" id="lenh-hang-ngay">
+      <div class="section-head">
+        <span class="num">6</span>
+        <div><h2>Bộ lệnh dùng hằng ngày</h2><p>Có thể sao chép trực tiếp khi cần.</p></div>
+      </div>
+      <table>
+        <thead><tr><th>Mục đích</th><th>Lệnh</th></tr></thead>
+        <tbody>
+          <tr><td>Kiểm tra phiên bản</td><td><code>claude --version</code></td></tr>
+          <tr><td>Mở local kèm Remote Control</td><td><code>claude --remote-control "Tên phiên"</code></td></tr>
+          <tr><td>Bật Remote trong phiên đang mở</td><td><code>/remote-control Tên phiên</code></td></tr>
+          <tr><td>Tiếp tục phiên gần nhất của thư mục</td><td><code>claude --continue</code></td></tr>
+          <tr><td>Chọn một phiên cũ</td><td><code>claude --resume</code></td></tr>
+          <tr><td>Đặt tên phiên</td><td><code>/rename ten-phien</code></td></tr>
+          <tr><td>Cấu hình Remote mặc định và thông báo</td><td><code>/config</code></td></tr>
+          <tr><td>Thoát phiên</td><td><code>/exit</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="prompt-build">
+      <div class="section-head">
+        <span class="num">7</span>
+        <div><h2>Mẫu yêu cầu build an toàn</h2><p>Dán vào phiên Claude Code sau khi đã mở đúng dự án.</p></div>
+      </div>
+      <div class="code-wrap"><pre id="prompt-safe-build">Hãy kiểm tra toàn bộ thay đổi hiện tại của dự án.
+
+Trước tiên xác định đúng công nghệ, cấu trúc dự án và lệnh build. Sau đó chạy build và các bài kiểm tra phù hợp. Nếu có lỗi thì tìm nguyên nhân, sửa và chạy lại đến khi thành công.
+
+Không xóa file chưa được Git theo dõi. Không commit, không push GitHub và không deploy production nếu chưa được tôi yêu cầu.
+
+Cuối cùng báo rõ:
+1. Đã sửa những file nào.
+2. Nguyên nhân lỗi là gì.
+3. Kết quả build và test.
+4. Việc gì tôi cần xác nhận tiếp theo.</pre><button class="copy-btn" data-copy="prompt-safe-build">Sao chép</button></div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <span class="num">8</span>
+        <div><h2>Checklist trước khi đi ra ngoài</h2><p>Kiểm tra đủ sáu mục này để điện thoại không báo offline.</p></div>
+      </div>
+      <ul class="checklist">
+        <li>Máy tính đang bật và có Internet.</li>
+        <li>Windows không ở chế độ Sleep.</li>
+        <li>Cửa sổ PowerShell vẫn mở.</li>
+        <li>Tiến trình Claude Code vẫn đang chạy.</li>
+        <li>Remote Control hiển thị <strong>active</strong>.</li>
+        <li>Điện thoại thấy biểu tượng máy tính có chấm xanh.</li>
+      </ul>
+      <div class="notice notice-warn"><strong>Nếu cần điều khiển trình duyệt hoặc ứng dụng Windows</strong>Nên để máy được cắm nguồn và phiên Windows được mở khóa. Chỉ cấp quyền cho các thao tác anh hiểu rõ.</div>
+    </section>
+
+    <section class="section" id="loi-thuong-gap">
+      <div class="section-head">
+        <span class="num">9</span>
+        <div><h2>Lỗi thường gặp và cách xử lý</h2><p>Tra cứu nhanh trước khi tạo thêm phiên mới.</p></div>
+      </div>
+      <details open><summary>Điện thoại báo “Remote Control session is offline”</summary><div>Kiểm tra máy tính có đang bật, có mạng và cửa sổ Claude Code có còn chạy hay không. Sau khi bật lại máy, dùng <code>claude --continue</code> hoặc <code>claude --resume</code>.</div></details>
+      <details><summary>Chạy “claude remote-control --continue” bị lỗi</summary><div>Đây là cú pháp sai. Dùng <code>claude --continue</code>. Nếu Remote chưa kết nối lại, gõ <code>/remote-control</code> bên trong phiên.</div></details>
+      <details><summary>Claude nói “No recent session found”</summary><div>Đảm bảo đã <code>cd</code> vào đúng thư mục nơi phiên được tạo. Sau đó chạy <code>claude --resume</code>. Trong bộ chọn phiên, có thể nhấn <code>Ctrl+A</code> để xem phiên từ mọi dự án trên máy.</div></details>
+      <details><summary>Trên điện thoại không thấy phiên</summary><div>Đăng nhập đúng cùng tài khoản/tổ chức, cập nhật ứng dụng Claude, mở mục Code và kiểm tra phiên có chấm xanh. Có thể mở trực tiếp URL <code>claude.ai/code/session_...</code> được hiển thị trong terminal.</div></details>
+      <details><summary>Máy tính ngủ hoặc mất mạng</summary><div>Phiên có thể tự kết nối lại khi máy thức và có mạng trở lại. Nếu mất mạng kéo dài và tiến trình đã thoát, hãy khôi phục bằng <code>claude --continue</code> hoặc <code>claude --resume</code>.</div></details>
+    </section>
+
+    <section class="section sources" id="nguon">
+      <div class="section-head">
+        <span class="num">✓</span>
+        <div><h2>Nguồn hướng dẫn chính thức</h2><p>Đối chiếu ngày 04/08/2026.</p></div>
+      </div>
+      <ul>
+        <li><a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Claude Code Docs — Remote Control</a></li>
+        <li><a href="https://code.claude.com/docs/en/sessions" target="_blank" rel="noopener">Claude Code Docs — Manage sessions</a></li>
+        <li><a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">Claude Code Docs — CLI reference</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Hướng dẫn thực hành dành cho CEO – Nguyễn Quang Huy · Cập nhật 04/08/2026
+  </footer>
+
+  <button class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="tocPanel">☰ Mục lục</button>
+  <nav class="toc-panel" id="tocPanel" aria-label="Mục lục">
+    <div class="toc-title"><span>Mục lục</span><button class="btn" id="tocClose" aria-label="Đóng mục lục">×</button></div>
+    <a href="#chon-dung">Chọn đúng loại phiên</a>
+    <a href="#phan-biet">1. Phân biệt Cloud và Local</a>
+    <a href="#ket-noi-moi">2. Kết nối mới</a>
+    <a href="#doi-du-an">3. Chuyển dự án khác</a>
+    <a href="#bat-lai-may">4. Tắt máy rồi bật lại</a>
+    <a href="#mo-phien-cloud">5. Mở phiên Cloud trên điện thoại</a>
+    <a href="#lenh-hang-ngay">6. Bộ lệnh hằng ngày</a>
+    <a href="#prompt-build">7. Mẫu yêu cầu build</a>
+    <a href="#checklist">8. Checklist trước khi đi</a>
+    <a href="#loi-thuong-gap">9. Lỗi thường gặp</a>
+    <a href="#nguon">Nguồn chính thức</a>
+  </nav>
+
+  <script>
+    const tocToggle = document.getElementById('tocToggle');
+    const tocPanel = document.getElementById('tocPanel');
+    const tocClose = document.getElementById('tocClose');
+
+    function setToc(open) {
+      tocPanel.classList.toggle('open', open);
+      tocToggle.setAttribute('aria-expanded', String(open));
+    }
+
+    tocToggle.addEventListener('click', () => setToc(!tocPanel.classList.contains('open')));
+    tocClose.addEventListener('click', () => setToc(false));
+    tocPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setToc(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setToc(false); });
+
+    document.querySelectorAll('.copy-btn').forEach(button => {
+      button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copy);
+        const original = button.textContent;
+        try {
+          await navigator.clipboard.writeText(target.innerText);
+          button.textContent = 'Đã chép ✓';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = 'Đã chọn';
+        }
+        setTimeout(() => button.textContent = original, 1600);
+      });
+    });
+  </script>
+</body>
+</html>
